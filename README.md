@@ -1,32 +1,32 @@
-# React + TypeScript + Vite
+# 28 Ngày Biết Ơn
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+PWA mobile-first giúp bạn thực hành lòng biết ơn theo chương trình 28 ngày: mỗi ngày một chủ đề, nghi thức sáng (viết 10 điều biết ơn) và nghi thức tối (điều tuyệt vời nhất trong ngày), kèm chuỗi streak với ngày ân hạn.
 
-Currently, two official plugins are available:
+**Bản chạy thật:** https://gratitude-28.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tính năng
 
-## React Compiler
+- 🌅 **Nghi thức sáng** — 10 điều biết ơn với gợi mở theo chủ đề từng ngày, tự lưu từng mục
+- 🌙 **Nghi thức tối** — "Viên đá phép màu": ghi lại điều tuyệt vời nhất hôm nay
+- 📖 **Nhật ký** — lịch 28 ô theo dõi tiến độ, đọc lại mọi ghi chép (chỉ đọc)
+- 🔥 **Streak** — tăng khi hoàn thành cả 2 nghi thức; 1 ngày ân hạn mỗi tuần, bỏ lỡ 2 ngày liên tiếp mới reset
+- 🎤 **Nhập bằng giọng nói** — Web Speech API (vi-VN), tự ẩn nếu trình duyệt không hỗ trợ
+- 💾 **Sao lưu / khôi phục** — xuất nhật ký ra JSON và nhập lại khi đổi thiết bị
+- 📱 **PWA** — cài lên màn hình chính, hoạt động offline
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Toàn bộ dữ liệu chỉ lưu trong IndexedDB trên thiết bị của bạn — không tài khoản, không server.
 
-## Expanding the Oxlint configuration
+## Công nghệ
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+React 19 · Vite 8 · TypeScript (strict) · Tailwind CSS v4 · vite-plugin-pwa · idb
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Phát triển
+
+```bash
+npm install
+npm run dev      # chạy dev server
+npm test         # unit test (logic streak)
+npm run build    # build production
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Deploy tự động lên Vercel khi push lên nhánh `master`.
