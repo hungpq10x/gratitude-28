@@ -2,12 +2,17 @@ import { TOTAL_DAYS, programDay, useApp } from '../context/AppContext';
 import { isDayComplete } from '../lib/db';
 
 export default function HomeScreen() {
-  const { currentDayNumber, journeyFinished, days, streak, setScreen } = useApp();
+  const { currentDayNumber, journeyFinished, days, streak, streakInfo, setScreen } =
+    useApp();
   const program = programDay(currentDayNumber);
   const record = days.get(currentDayNumber);
   const morningDone = Boolean(record?.morning.completedAt);
   const eveningDone = Boolean(record?.evening.completedAt);
   const dayDone = isDayComplete(record);
+
+  const yesterday = currentDayNumber - 1;
+  const graceUsedYesterday = streakInfo.graceDays.includes(yesterday);
+  const resetYesterday = streakInfo.resetDays.includes(yesterday);
 
   return (
     <div className="px-5 pb-28 pt-8">
@@ -25,6 +30,21 @@ export default function HomeScreen() {
           {program.description}
         </p>
       </header>
+
+      {graceUsedYesterday && !journeyFinished && (
+        <div className="mb-6 rounded-2xl border border-accent-200 bg-accent-100 p-4 text-sm leading-relaxed text-accent-800">
+          🕊️ Hôm qua bạn đã dùng <strong>ngày ân hạn</strong> — chuỗi 🔥 {streak}{' '}
+          ngày vẫn được giữ. Hoàn thành hôm nay để không bỏ lỡ 2 ngày liên tiếp
+          nhé!
+        </div>
+      )}
+
+      {resetYesterday && !journeyFinished && (
+        <div className="mb-6 rounded-2xl border border-stone-200 bg-white p-4 text-sm leading-relaxed text-stone-600">
+          🌱 Chuỗi của bạn đã bắt đầu lại. Không sao cả — điều quan trọng là hôm
+          nay bạn quay lại. Bắt đầu từ hôm nay nhé!
+        </div>
+      )}
 
       {journeyFinished && (
         <div className="mb-6 rounded-2xl bg-accent-600 p-5 text-white shadow-sm">

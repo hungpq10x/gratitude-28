@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import MicButton, { speechSupported } from '../components/MicButton';
 
 export default function EveningRitual() {
   const { currentDayNumber, days, saveEveningText, completeEvening, setScreen } =
@@ -12,6 +13,12 @@ export default function EveningRitual() {
     saveEveningText(currentDayNumber, text);
     completeEvening(currentDayNumber);
     setScreen('home');
+  };
+
+  const applySpeech = (spoken: string) => {
+    const merged = text.trimEnd() ? `${text.trimEnd()} ${spoken}` : spoken;
+    setText(merged);
+    saveEveningText(currentDayNumber, merged);
   };
 
   return (
@@ -40,14 +47,22 @@ export default function EveningRitual() {
         <span className="text-lg font-semibold text-stone-800">
           Điều tuyệt vời nhất hôm nay là gì?
         </span>
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={() => saveEveningText(currentDayNumber, text)}
-          rows={5}
-          placeholder="Viết về khoảnh khắc đẹp nhất trong ngày của bạn..."
-          className="mt-3 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base leading-relaxed text-stone-800 shadow-sm focus:border-accent-500 focus:outline-none"
-        />
+        <span className="relative mt-3 block">
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onBlur={() => saveEveningText(currentDayNumber, text)}
+            rows={5}
+            placeholder="Viết về khoảnh khắc đẹp nhất trong ngày của bạn..."
+            className="w-full rounded-2xl border border-stone-200 bg-white py-3 pl-4 pr-12 text-base leading-relaxed text-stone-800 shadow-sm focus:border-accent-500 focus:outline-none"
+          />
+          <MicButton onText={applySpeech} />
+        </span>
+        {speechSupported && (
+          <span className="mt-1 block text-xs text-stone-400">
+            🎤 Giọng nói được nhận diện qua dịch vụ của trình duyệt.
+          </span>
+        )}
       </label>
 
       <div className="mt-auto pt-6">

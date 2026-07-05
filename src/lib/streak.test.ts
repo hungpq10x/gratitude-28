@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeStreak } from './streak';
+import { computeStreak, computeStreakInfo } from './streak';
 
 const days = (...ns: number[]) => new Set(ns);
 
@@ -41,5 +41,28 @@ describe('computeStreak', () => {
   it('sau khi reset, streak đếm lại từ các ngày hoàn thành tiếp theo', () => {
     // Bỏ lỡ ngày 2 và 3 (reset), rồi hoàn thành 4..7.
     expect(computeStreak(days(1, 4, 5, 6, 7), 7)).toBe(4);
+  });
+});
+
+describe('computeStreakInfo', () => {
+  it('ghi nhận ngày được ân hạn', () => {
+    const info = computeStreakInfo(days(1, 2, 4, 5), 5);
+    expect(info.streak).toBe(4);
+    expect(info.graceDays).toEqual([3]);
+    expect(info.resetDays).toEqual([]);
+  });
+
+  it('ghi nhận ngày gây reset khi bỏ lỡ 2 ngày liên tiếp', () => {
+    const info = computeStreakInfo(days(1, 2, 5, 6), 6);
+    expect(info.graceDays).toEqual([3]);
+    expect(info.resetDays).toEqual([4]);
+    expect(info.streak).toBe(2);
+  });
+
+  it('không tính hôm nay chưa xong là ân hạn hay reset', () => {
+    const info = computeStreakInfo(days(1, 2, 3), 4);
+    expect(info.graceDays).toEqual([]);
+    expect(info.resetDays).toEqual([]);
+    expect(info.streak).toBe(3);
   });
 });

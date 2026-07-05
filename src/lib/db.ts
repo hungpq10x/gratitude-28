@@ -69,6 +69,21 @@ export async function putDay(record: DayRecord): Promise<void> {
   await (await getDB()).put('days', record);
 }
 
+/** Thay toàn bộ dữ liệu (dùng khi khôi phục từ bản sao lưu) trong 1 transaction. */
+export async function replaceAllData(
+  startDate: string,
+  records: DayRecord[],
+): Promise<void> {
+  const db = await getDB();
+  const tx = db.transaction(['days', 'meta'], 'readwrite');
+  await tx.objectStore('days').clear();
+  for (const r of records) {
+    await tx.objectStore('days').put(r);
+  }
+  await tx.objectStore('meta').put(startDate, 'startDate');
+  await tx.done;
+}
+
 export function emptyDayRecord(day: number, dateKey: string): DayRecord {
   return {
     day,

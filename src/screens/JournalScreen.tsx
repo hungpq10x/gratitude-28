@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { TOTAL_DAYS, programDay, useApp } from '../context/AppContext';
 import { isDayComplete } from '../lib/db';
 import type { DayRecord } from '../lib/db';
+import { parseBackup, serializeBackup } from '../lib/backup';
+import { todayKey } from '../lib/dates';
 
 type CellStatus = 'both' | 'partial' | 'none' | 'locked';
 
@@ -73,7 +75,93 @@ export default function JournalScreen() {
       {selectedDay != null && (
         <DayDetail day={selectedDay} record={selectedRecord} />
       )}
+
+      <BackupSection />
     </div>
+  );
+}
+
+function BackupSection() {
+  const { startDate, days, restoreData } = useApp();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const handleExport = () => {
+    const json = serializeBackup(startDate ?? todayKey(), [...days.values()]);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `biet-on-28-sao-luu-${todayKey()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setMessage({ ok: true, text: 'Đã tải bản sao lưu về máy.' });
+  };
+
+  const handleImport = async (file: File) => {
+    try {
+      const backup = parseBackup(await file.text());
+      const confirmed = window.confirm(
+        'Khôi phục sẽ THAY THẾ toàn bộ dữ liệu hiện tại trên thiết bị này bằng nội dung trong tệp. Tiếp tục?',
+      );
+      if (!confirmed) return;
+      await restoreData(backup.startDate, backup.days);
+      setMessage({
+        ok: true,
+        text: `Đã khôi phục ${backup.days.length} ngày từ bản sao lưu.`,
+      });
+    } catch (e) {
+      setMessage({
+        ok: false,
+        text: e instanceof Error ? e.message : 'Không đọc được tệp sao lưu.',
+      });
+    }
+  };
+
+  return (
+    <section className="mt-8 rounded-2xl bg-white p-5 shadow-sm">
+      <h2 className="text-base font-semibold text-stone-800">
+        Sao lưu &amp; khôi phục
+      </h2>
+      <p className="mt-1 text-sm leading-relaxed text-stone-500">
+        Nhật ký chỉ nằm trên thiết bị này. Tải bản sao lưu để không mất dữ liệu
+        khi đổi máy hay xóa trình duyệt.
+      </p>
+      <div className="mt-4 flex gap-3">
+        <button
+          type="button"
+          onClick={handleExport}
+          className="flex-1 rounded-xl bg-accent-600 py-2.5 text-sm font-semibold text-white active:bg-accent-700"
+        >
+          ⬇️ Tải bản sao lưu
+        </button>
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          className="flex-1 rounded-xl border border-accent-300 py-2.5 text-sm font-semibold text-accent-700 active:bg-accent-100"
+        >
+          ⬆️ Khôi phục từ tệp
+        </button>
+      </div>
+      <input
+        ref={fileRef}
+        type="file"
+        accept="application/json,.json"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) void handleImport(file);
+        }}
+      />
+      {message && (
+        <p
+          className={`mt-3 text-sm ${message.ok ? 'text-accent-700' : 'text-red-600'}`}
+        >
+          {message.text}
+        </p>
+      )}
+    </section>
   );
 }
 

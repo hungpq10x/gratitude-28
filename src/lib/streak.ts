@@ -13,14 +13,31 @@
  * @param completedDays tập các số ngày (1-based) đã hoàn thành cả 2 nghi thức
  * @param currentDayNumber ngày hiện tại trong hành trình (1-based)
  */
+export interface StreakInfo {
+  streak: number;
+  /** Các ngày bỏ lỡ nhưng được ân hạn (không làm gãy chuỗi). */
+  graceDays: number[];
+  /** Các ngày bỏ lỡ làm streak reset về 0. */
+  resetDays: number[];
+}
+
 export function computeStreak(
   completedDays: ReadonlySet<number>,
   currentDayNumber: number,
 ): number {
+  return computeStreakInfo(completedDays, currentDayNumber).streak;
+}
+
+export function computeStreakInfo(
+  completedDays: ReadonlySet<number>,
+  currentDayNumber: number,
+): StreakInfo {
   let streak = 0;
   let prevMissed = false;
   // Ngày gần nhất đã dùng ân hạn; -Infinity = chưa dùng lần nào.
   let lastGraceDay = Number.NEGATIVE_INFINITY;
+  const graceDays: number[] = [];
+  const resetDays: number[] = [];
 
   for (let day = 1; day <= currentDayNumber; day++) {
     if (completedDays.has(day)) {
@@ -35,10 +52,12 @@ export function computeStreak(
     // Ngày đã qua và bỏ lỡ.
     if (prevMissed || day - lastGraceDay < 7) {
       streak = 0;
+      resetDays.push(day);
     } else {
       lastGraceDay = day;
+      graceDays.push(day);
     }
     prevMissed = true;
   }
-  return streak;
+  return { streak, graceDays, resetDays };
 }

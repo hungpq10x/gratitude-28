@@ -13,11 +13,13 @@ import {
   getMeta,
   isDayComplete,
   putDay,
+  replaceAllData,
   setMeta,
 } from '../lib/db';
 import type { DayRecord, GratitudeItem } from '../lib/db';
 import { dayNumberFromStart, todayKey } from '../lib/dates';
-import { computeStreak } from '../lib/streak';
+import { computeStreakInfo } from '../lib/streak';
+import type { StreakInfo } from '../lib/streak';
 import { PROGRAM } from '../data/program';
 
 export const TOTAL_DAYS = 28;
@@ -32,12 +34,15 @@ interface AppContextValue {
   journeyFinished: boolean;
   days: ReadonlyMap<number, DayRecord>;
   streak: number;
+  streakInfo: StreakInfo;
+  startDate: string | null;
   screen: Screen;
   setScreen: (s: Screen) => void;
   saveMorningItem: (day: number, index: number, item: GratitudeItem) => void;
   completeMorning: (day: number) => void;
   saveEveningText: (day: number, text: string) => void;
   completeEvening: (day: number) => void;
+  restoreData: (startDate: string, records: DayRecord[]) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -84,13 +89,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const currentDayNumber = Math.min(Math.max(rawDayNumber, 1), TOTAL_DAYS);
   const journeyFinished = rawDayNumber > TOTAL_DAYS;
 
-  const streak = useMemo(() => {
+  const streakInfo = useMemo(() => {
     const completed = new Set<number>();
     for (const [day, record] of days) {
       if (isDayComplete(record)) completed.add(day);
     }
-    return computeStreak(completed, currentDayNumber);
+    return computeStreakInfo(completed, currentDayNumber);
   }, [days, currentDayNumber]);
+  const streak = streakInfo.streak;
 
   const updateDay = useCallback(
     (day: number, mutate: (record: DayRecord) => DayRecord) => {
@@ -156,18 +162,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [canWrite, updateDay],
   );
 
+  const restoreData = useCallback(
+    async (newStartDate: string, records: DayRecord[]) => {
+      await replaceAllData(newStartDate, records);
+      setStartDate(newStartDate);
+      setDays(new Map(records.map((r) => [r.day, r])));
+    },
+    [],
+  );
+
   const value: AppContextValue = {
     loading,
     currentDayNumber,
     journeyFinished,
     days,
     streak,
+    streakInfo,
+    startDate,
     screen,
     setScreen,
     saveMorningItem,
     completeMorning,
     saveEveningText,
     completeEvening,
+    restoreData,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
